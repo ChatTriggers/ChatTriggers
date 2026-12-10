@@ -182,10 +182,11 @@ object ChatLib {
      * Edits an already sent chat message matched by [regexp].
      *
      * @param regexp the regex object to match to the message
-     * @param replacements the new message(s) to be put in replace of the old one
+     * @param replacements the new message(s) to be put in replace of the old one.
+     * Each replacement can be a String, a [Message] or a [TextComponent]
      */
     @JvmStatic
-    fun editChat(regexp: NativeRegExp, vararg replacements: Message) {
+    fun editChat(regexp: NativeRegExp, vararg replacements: Any) {
         val global = regexp["global"] as Boolean
         val ignoreCase = regexp["ignoreCase"] as Boolean
         val multiline = regexp["multiline"] as Boolean
@@ -198,7 +199,7 @@ object ChatLib {
                 val matcher = pattern.matcher(it.getChatMessage().unformattedText)
                 if (global) matcher.find() else matcher.matches()
             },
-            *replacements
+            *replacements.map { it.toMessage() }.toTypedArray()
         )
     }
 
@@ -206,15 +207,16 @@ object ChatLib {
      * Edits an already sent chat message by the text of the chat
      *
      * @param toReplace the unformatted text of the message to be replaced
-     * @param replacements the new message(s) to be put in place of the old one
+     * @param replacements the new message(s) to be put in place of the old one.
+     * Each replacement can be a String, a [Message] or a [TextComponent]
      */
     @JvmStatic
-    fun editChat(toReplace: String, vararg replacements: Message) {
+    fun editChat(toReplace: String, vararg replacements: Any) {
         editChat(
             {
                 removeFormatting(it.getChatMessage().unformattedText) == toReplace
             },
-            *replacements
+            *replacements.map { it.toMessage() }.toTypedArray()
         )
     }
 
@@ -222,15 +224,16 @@ object ChatLib {
      * Edits an already sent chat message by the [Message]
      *
      * @param toReplace the message to be replaced
-     * @param replacements the new message(s) to be put in place of the old one
+     * @param replacements the new message(s) to be put in place of the old one.
+     * Each replacement can be a String, a [Message] or a [TextComponent]
      */
     @JvmStatic
-    fun editChat(toReplace: Message, vararg replacements: Message) {
+    fun editChat(toReplace: Message, vararg replacements: Any) {
         editChat(
             {
                 toReplace.getChatMessage().formattedText == it.getChatMessage().formattedText.substring(4)
             },
-            *replacements
+            *replacements.map { it.toMessage() }.toTypedArray()
         )
     }
 
@@ -238,16 +241,24 @@ object ChatLib {
      * Edits an already sent chat message by its chat line id
      *
      * @param chatLineId the chat line id of the message to be replaced
-     * @param replacements the new message(s) to be put in place of the old one
+     * @param replacements the new message(s) to be put in place of the old one.
+     * Each replacement can be a String, a [Message] or a [TextComponent]
      */
     @JvmStatic
-    fun editChat(chatLineId: Int, vararg replacements: Message) {
+    fun editChat(chatLineId: Int, vararg replacements: Any) {
         editChat(
             { message ->
                 message.getChatLineId() == chatLineId
             },
-            *replacements
+            *replacements.map { it.toMessage() }.toTypedArray()
         )
+    }
+
+    private fun Any.toMessage(): Message = when (this) {
+        is Message -> this
+        is TextComponent -> Message(this)
+        is String -> Message(this)
+        else -> Message(this.toString())
     }
 
     private fun editChat(toReplace: (Message) -> Boolean, vararg replacements: Message) {

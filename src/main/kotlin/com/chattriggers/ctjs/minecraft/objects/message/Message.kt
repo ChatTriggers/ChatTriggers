@@ -182,9 +182,10 @@ class Message {
 
     /**
      * Edits this message (once it is already sent)
-     * @param replacements the new message(s) to be put in place of the old one
+     * @param replacements the new message(s) to be put in place of the old one.
+     * Each replacement can be a String, a [Message] or a [TextComponent]
      */
-    fun edit(vararg replacements: Message) {
+    fun edit(vararg replacements: Any) {
         ChatLib.editChat(this, *replacements)
     }
 
